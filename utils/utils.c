@@ -90,12 +90,15 @@ char* find_in_path(const char* exec) {
 }
 
 bool isPositiveNumber(const char *str) {
-    if (str == NULL || *str == '\0') return false;
+    // split on isPositiveNumber and convertToNumber
+    if (str == NULL || *str == '\0')
+        return false;
 
     char *endptr;
     long val = strtol(str, &endptr, 10);
 
-    if (*endptr == '\0' && val > 0) return true;
+    if (*endptr == '\0' && val > 0)
+        return true;
 
     return false;
 }

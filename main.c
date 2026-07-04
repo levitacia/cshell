@@ -99,11 +99,11 @@ static void builtin_cd(int argc, char **argv) {
 }
 
 static void builtin_history(int argc, char **argv) {
+    int count = -1;
     if (argc >= 2 && isPositiveNumber(argv[1])) {
-        print_history(&hist, argv[1]);
-    } else {
-        print_history(&hist);
+        count = atoi(argv[1]); // strtol
     }
+    print_history(&hist, count);
     return;
 }
 
@@ -163,7 +163,8 @@ void parse_input(char* input, History* hist) {
             break;
         }
 
-        if (c == 127 || c == 8) {
+        if (c == 127 || c == 8) { // DEL and Backspace handler
+            // bug with del
             if (cursor > 0) {
                 memmove(&input[cursor - 1], &input[cursor], len - cursor);
                 len--;
@@ -176,13 +177,13 @@ void parse_input(char* input, History* hist) {
             continue;
         }
 
-        if (c == 27) {
+        if (c == 27) {  //esc handler
             char seq[2];
             read(STDIN_FILENO, &seq[0], 1);
             read(STDIN_FILENO, &seq[1], 1);
 
             if (seq[0] == '[' && seq[1] == 'A') {
-                // UP
+                // arrow UP handle
                 if (history_pos > 0) {
                     history_pos--;
                     strcpy(input, hist->cmds[history_pos]);
@@ -196,7 +197,7 @@ void parse_input(char* input, History* hist) {
             }
 
             if (seq[0] == '[' && seq[1] == 'B') {
-                // DOWN
+                // arrow DOWN handle
                 if (history_pos < hist->count - 1) {
                     history_pos++;
                     strcpy(input, hist->cmds[history_pos]);
@@ -243,6 +244,7 @@ void parse_input(char* input, History* hist) {
             input[cursor] = c;
             len++;
             cursor++;
+            input[len] = '\0';
 
             printf("\r\033[K$ %s", input);
             printf("\r\033[%dC", (int)(2 + cursor));
@@ -255,14 +257,17 @@ int main(void) {
     struct termios orig;
     enable_raw_mode();
 
-    init_history(&hist, 5);
+    init_history(&hist, 10);
 
     char input[256];
+    input[0] = '\0';
 
     for (;;) {
         printf("$ ");
 
         parse_input(input, &hist);
+
+        // add rc on parse func
 
         add_to_history(&hist, input);
 

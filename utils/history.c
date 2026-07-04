@@ -1,7 +1,7 @@
 #include "history.h"
-
 #include <stdarg.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -28,15 +28,14 @@ void add_to_history(History* h, const char* command) {
     h->count++;
 }
 
-void print_history(const History* h, ...) {
-    va_list args;
-    va_start(args, h);
+void print_history(const History* h, int count) {
+    size_t start = 0;
 
-    int n = va_arg(args, int);
+    if (count != -1 && count < h->count) {
+        start = h->count - count;
+    }
 
-    va_end(args);
-
-    for (size_t i = 0; i < h->count; i++) {
+    for (size_t i = start; i < h->count; i++) {
         printf("%4d %s\n", (int)(i) + 1, h->cmds[i]);
     }
 }
