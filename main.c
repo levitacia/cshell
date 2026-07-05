@@ -61,7 +61,7 @@ static void builtin_pwd(int argc, char **argv){
     }
 }
 
-static void builtin_cd(int argc, char **argv) {
+static void builtin_cd(int argc, char **argv) { //split on resolve tilde func
     const char* target = NULL;
 
     if (argc < 2 || strcmp(argv[1], "~") == 0 ) {
@@ -98,11 +98,19 @@ static void builtin_cd(int argc, char **argv) {
     }
 }
 
-static void builtin_history(int argc, char **argv) {
+static void builtin_history(int argc, char **argv) { // refactor this((
     int count = -1;
     if (argc >= 2 && isPositiveNumber(argv[1])) {
         count = atoi(argv[1]); // strtol
     }
+
+    if (argc >= 2 && strcmp(argv[1], "-r") == 0) {
+        if (argv[2]) {
+            read_history(&hist, argv[2]);
+        }
+        return;
+    }
+
     print_history(&hist, count);
     return;
 }
@@ -262,7 +270,7 @@ int main(void) {
     char input[256];
     input[0] = '\0';
 
-    for (;;) {
+    while (1) {
         printf("$ ");
 
         parse_input(input, &hist);

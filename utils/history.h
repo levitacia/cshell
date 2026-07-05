@@ -14,3 +14,4 @@ extern History hist;
 void init_history(History* h, int max_cmds);
 void add_to_history(History* h, const char* command);
 void print_history(const History* h, int count);
+void read_history(History* h, const char* path);

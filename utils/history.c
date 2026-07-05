@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
+#include <string.h>
 
 History hist;
 
@@ -38,4 +39,28 @@ void print_history(const History* h, int count) {
     for (size_t i = start; i < h->count; i++) {
         printf("%4d %s\n", (int)(i) + 1, h->cmds[i]);
     }
+}
+
+void read_history(History* h, const char* path) {
+    FILE* file = fopen(path, "r");
+    if (file == NULL) {
+        perror("Error file opening");
+        return;
+    }
+
+    char line[MAX_CMD_LEN + 2];
+
+    while(fgets(line, sizeof(line), file) != NULL) {
+        size_t len = strlen(line);
+        if (len > 0 && line[len - 1] == '\n') {
+            line[len - 1] = '\0';
+        }
+
+        if (line[0] == '\0') {
+            continue;
+        }
+
+        add_to_history(h, line);
+    }
+    fclose(file);
 }
